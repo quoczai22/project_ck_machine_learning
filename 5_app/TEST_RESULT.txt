@@ -18,9 +18,8 @@ Luu y: 25/154 dong co nhan predict() khac phia nguong xac suat 0.5; app hien ghi
 
 3) Kiem thu tren trinh duyet that (trinh duyet nhung cua Orca, streamlit run app.py, giao dien tieng Viet)
 Anh chup: docs/screenshots/ (tv_nhap_chi_so, tv_ca_nguy_co_cao_79pct, tv_ca_nguy_co_thap_3pct).
-- Nut "Vi du: nguy co cao" nap 8 gia tri mau; bam "Xem ket qua" -> thong bao "Co dau hieu nguy co tieu duong", diem 79,6%,
-  co thong bao Insulin = 0 duoc xem la chua do.
-- Nut "Vi du: nguy co thap" -> "Chua thay dau hieu nguy co ro ret", diem 3,4%, cung thong bao Insulin.
+- Nut "Vi du: nguy co cao" nap 8 gia tri mau; bam "Xem ket qua" -> thong bao "Co dau hieu nguy co tieu duong", diem 79,6%.
+- Nut "Vi du: nguy co thap" -> "Chua thay dau hieu nguy co ro ret", diem 3,4%.
 - Toan bo chu tren trang (tieu de, nhan o nhap, ket qua, muc "Mo hinh dang tin den dau?") la tieng Viet;
   doc lai noi dung trang bang trinh duyet xac nhan khop voi cac ket qua tren.
 Ghi chu: cac ca ket qua o ban giao dien tieng Anh truoc do (mac dinh 11.2%, dong Test 532, tat ca o o can tren) khong con ap dung.
