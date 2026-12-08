@@ -50,7 +50,7 @@ Mở địa chỉ Local URL mà Streamlit in ra (thường là `http://localhost
 pytest -q
 ```
 
-Checklist thao tác trình duyệt nằm ở `docs/TEST_CHECKLIST.md`.
+Test đối chiếu 154 dòng Test cần tệp dữ liệu gốc `data/raw/pima-indians-diabetes.csv` (xem README gốc); nếu thiếu, test này tự bỏ qua.
 
 ## 4. Cấu trúc
 
@@ -61,13 +61,9 @@ Checklist thao tác trình duyệt nằm ở `docs/TEST_CHECKLIST.md`.
 ├── test_app.py
 ├── requirements.txt
 ├── README.md
-├── artifacts/
-│   ├── pipeline.joblib
-│   └── metadata.json
-└── docs/
-    ├── TEST_CHECKLIST.md
-    ├── DEMO_SCRIPT.md
-    └── SLIDE_OUTLINE.md
+└── artifacts/
+    ├── pipeline.joblib
+    └── metadata.json
 ```
 
 ## 5. Lưu ý tương thích và an toàn
@@ -81,4 +77,4 @@ Artifact gốc được lưu bằng scikit-learn 1.9.0. Không nên nạp bằng
 
 - Đã cập nhật pin trong `requirements.txt` từ `streamlit==1.52.2` thành `streamlit==1.64.0`.
 - Đã rà soát mã `app.py`: các API đang dùng (`set_page_config`, `cache_resource`, `form`, `number_input`, `form_submit_button`, `metric`, `progress`, `expander`) không cần thay đổi cú pháp cho bản nâng cấp này.
-- Đã cài đúng `requirements.txt` (Python 3.11, scikit-learn 1.9.0, Streamlit 1.64.0) trong môi trường sạch, chạy `pytest` (22 test pass) và chạy `streamlit run app.py` trên trình duyệt thật (08/12/2026). Kết quả chi tiết và các mục chưa kiểm thử ở `TEST_RESULT.txt` và `docs/TEST_CHECKLIST.md`.
+- Đã cài đúng `requirements.txt` (Python 3.11, scikit-learn 1.9.0, Streamlit 1.64.0) trong môi trường sạch, chạy `pytest` (22 test pass) và chạy `streamlit run app.py` trên trình duyệt thật (08/12/2026).
