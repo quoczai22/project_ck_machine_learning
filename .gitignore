@@ -1,6 +1,8 @@
 ﻿
-# File model baseline do Model/Viec13 tu sinh khi chay lai (khong can nop)
-Model/Viec13/models/
+# File model baseline do 4_modeling/01_baseline tu sinh khi chay lai (khong can nop)
+4_modeling/01_baseline/models/
 __pycache__/
 *.pyc
 .pytest_cache/
+*.runlog
+4_modeling/02_gridsearch/*.joblib
