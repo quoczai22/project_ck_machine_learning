@@ -95,7 +95,7 @@ Mỗi script ghi kết quả vào chính thư mục của nó. `model_selection.
 
 ```bash
 cd 5_app
-python -m pytest -q          # 21 test, gồm đối chiếu 154 dòng Test với chỉ số ở trên
+python -m pytest -q          # 22 test, gồm đối chiếu 154 dòng Test với chỉ số ở trên
 python -m streamlit run app.py
 ```
 

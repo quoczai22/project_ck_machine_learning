@@ -18,6 +18,17 @@ BASE_FEATURES = [
 ]
 ZERO_AS_MISSING = ["Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI"]
 INTEGER_FEATURES = ("Pregnancies", "Age")
+# Tên tiếng Việt dùng trong giao diện và thông báo lỗi.
+FEATURE_LABELS_VI = {
+    "Pregnancies": "Số lần mang thai",
+    "Glucose": "Đường huyết (Glucose)",
+    "BloodPressure": "Huyết áp tâm trương",
+    "SkinThickness": "Độ dày nếp gấp da",
+    "Insulin": "Insulin",
+    "BMI": "Chỉ số BMI",
+    "DiabetesPedigreeFunction": "Hệ số tiền sử gia đình",
+    "Age": "Tuổi",
+}
 DEFAULT_ARTIFACT = Path(__file__).resolve().parent / "artifacts" / "pipeline.joblib"
 DEFAULT_METADATA = Path(__file__).resolve().parent / "artifacts" / "metadata.json"
 
@@ -75,23 +86,23 @@ def validate_patient(values: Mapping[str, float]) -> list[str]:
     }
     for feature, (low, high) in limits.items():
         if feature not in values:
-            errors.append(f"Thiếu {feature}.")
+            errors.append(f"Thiếu thông tin: {FEATURE_LABELS_VI[feature]}.")
             continue
         raw = values[feature]
         if isinstance(raw, bool):
-            errors.append(f"{feature} phải là số.")
+            errors.append(f"{FEATURE_LABELS_VI[feature]} phải là số.")
             continue
         try:
             value = float(raw)
         except (TypeError, ValueError):
-            errors.append(f"{feature} phải là số.")
+            errors.append(f"{FEATURE_LABELS_VI[feature]} phải là số.")
             continue
         if not np.isfinite(value):
-            errors.append(f"{feature} phải là số hữu hạn.")
+            errors.append(f"{FEATURE_LABELS_VI[feature]} phải là số hợp lệ.")
         elif value < low or value > high:
-            errors.append(f"{feature} nằm ngoài khoảng kiểm tra {low}–{high}.")
+            errors.append(f"{FEATURE_LABELS_VI[feature]} phải nằm trong khoảng {low}–{high}.")
         elif feature in INTEGER_FEATURES and not value.is_integer():
-            errors.append(f"{feature} phải là số nguyên.")
+            errors.append(f"{FEATURE_LABELS_VI[feature]} phải là số nguyên.")
     return errors
 
 

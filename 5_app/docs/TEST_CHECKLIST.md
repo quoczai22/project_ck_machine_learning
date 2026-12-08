@@ -16,7 +16,7 @@ Chạy `pytest -q`. Các test bao gồm:
 | ID | Thao tác | Kết quả mong đợi | Đạt |
 |---|---|---|---|
 | UI-01 | Mở ứng dụng | Tiêu đề, cảnh báo học tập, form 8 trường hiển thị | ☑ |
-| UI-02 | Nhấn Dự đoán với giá trị mặc định | Hiện Outcome 0 hoặc 1 và xác suất | ☑ |
+| UI-02 | Nhấn Xem kết quả (hoặc một ví dụ mẫu) | Hiện kết luận tiếng Việt và điểm nguy cơ | ☑ |
 | UI-03 | Nhập Pregnancies = 0 | Chấp nhận giá trị 0 | ☐ |
 | UI-04 | Nhập Glucose = 0 | Hiện thông báo giá trị được xem là thiếu/impute | ☐ |
 | UI-05 | Nhập BMI = 0 | Không phát sinh chia cho 0; pipeline xử lý NaN | ☐ |
@@ -29,7 +29,7 @@ Chạy `pytest -q`. Các test bao gồm:
 **Biên bản chạy trình duyệt:** Người kiểm thử: trợ lý Claude, chạy qua trình duyệt nhúng của Orca  Ngày: 08/12/2026  Hệ điều hành/trình duyệt: Windows 11, trình duyệt nhúng của Orca (Streamlit 1.64.0, scikit-learn 1.9.0)
 
 Đã đánh dấu: UI-01, UI-02, UI-10. Các mục UI-03 đến UI-09 chưa chạy trên trình duyệt (một số đã có test tự động tương ứng, xem `TEST_RESULT.txt`); người phụ trách cần chạy nốt trước buổi demo.
-Ca bổ sung đã chạy trên trình duyệt: Insulin = 0 và SkinThickness = 0 (có thông báo impute); dòng Test số 532 (nhãn 1, xác suất 31,7%, có ghi chú); tất cả ô ở cận trên (Outcome 1, 50,0%). Console không có lỗi.
+Ca đã chạy trên trình duyệt với giao diện tiếng Việt: ví dụ nguy cơ cao (kết luận có dấu hiệu nguy cơ, điểm 79,6%) và ví dụ nguy cơ thấp (chưa thấy dấu hiệu rõ rệt, điểm 3,4%), cả hai có thông báo Insulin = 0 được xem là chưa đo.
 
 Ghi chú lỗi và ảnh chụp màn hình: không phát hiện lỗi. Ảnh chụp lưu ở docs/screenshots/ (ca 1, ca 3, ca 4).
 

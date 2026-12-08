@@ -26,8 +26,9 @@
 
 ## Slide 5 – Giao diện Streamlit
 - Form 8 trường nhập.
-- Nút Dự đoán.
-- Hiển thị Outcome và xác suất lớp 1.
+- Nút ví dụ mẫu và nút Xem kết quả.
+- Hiển thị kết luận bằng tiếng Việt và điểm nguy cơ (phần trăm).
+- Mục "Mô hình đáng tin đến đâu?" giải thích chỉ số bằng lời dễ hiểu.
 - Cảnh báo giá trị thiếu và disclaimer học tập.
 
 ## Slide 6 – Kiểm thử

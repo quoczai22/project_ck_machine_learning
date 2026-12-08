@@ -4,7 +4,7 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from prediction import load_artifact, build_model_input, validate_patient, predict_patient, BASE_FEATURES
+from prediction import load_artifact, build_model_input, validate_patient, predict_patient, BASE_FEATURES, FEATURE_LABELS_VI
 
 SAMPLE = {
     "Pregnancies": 2,
@@ -68,7 +68,7 @@ def test_non_numeric_value_returns_message_not_exception():
 @pytest.mark.parametrize("feature", ["Pregnancies", "Age"])
 def test_non_integer_count_rejected(feature):
     errors = validate_patient(dict(SAMPLE, **{feature: 2.5 if feature == "Pregnancies" else 33.5}))
-    assert any(feature in e and "nguyên" in e for e in errors)
+    assert any(FEATURE_LABELS_VI[feature] in e and "nguyên" in e for e in errors)
 
 
 def test_age_boundary_18_accepted_17_rejected():
@@ -140,18 +140,35 @@ def _app():
     return AppTest.from_file(str(HERE / "app.py"), default_timeout=60).run()
 
 
+def _button(at, label):
+    return next(b for b in at.button if b.label == label)
+
+
 def test_app_default_form_shows_result_without_exception():
     at = _app()
     assert not at.exception
-    at.button[0].click().run()
+    _button(at, "Xem kết quả").click().run()
     assert not at.exception
     assert len(at.metric) == 1
-    assert any("Outcome =" in (m.value if hasattr(m, "value") else "") for m in list(at.success) + list(at.error))
+    assert any("nguy cơ" in m.value for m in list(at.success) + list(at.error))
+
+
+def test_app_example_buttons_load_values_and_predict():
+    at = _app()
+    _button(at, "Ví dụ: nguy cơ cao").click().run()
+    _button(at, "Xem kết quả").click().run()
+    assert not at.exception
+    assert len(at.error) == 1 and "Có dấu hiệu" in at.error[0].value
+    assert at.metric[0].value == "79,6%"
+    _button(at, "Ví dụ: nguy cơ thấp").click().run()
+    _button(at, "Xem kết quả").click().run()
+    assert not at.exception
+    assert len(at.success) == 1 and "Chưa thấy" in at.success[0].value
 
 
 def test_app_zero_glucose_shows_imputation_notice():
     at = _app()
-    at.number_input[1].set_value(0.0)  # Glucose
-    at.button[0].click().run()
+    at.number_input(key="Glucose").set_value(0.0)
+    _button(at, "Xem kết quả").click().run()
     assert not at.exception
-    assert any("Glucose" in i.value and "thiếu" in i.value for i in at.info)
+    assert any("Đường huyết" in i.value and "chưa đo" in i.value for i in at.info)

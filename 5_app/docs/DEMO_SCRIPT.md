@@ -12,7 +12,7 @@
 
 “Ở giao diện, người dùng nhập 8 đặc trưng. Theo quy tắc của nhóm, số 0 ở Glucose, BloodPressure, SkinThickness, Insulin và BMI được hiểu là dữ liệu thiếu; riêng Pregnancies bằng 0 vẫn hợp lệ. Ứng dụng tạo thêm Glucose_BMI_Ratio, sắp xếp feature đúng như artifact rồi đưa vào pipeline.”
 
-“Sau khi nhấn Dự đoán, ứng dụng hiển thị nhãn Outcome 0 hoặc 1 và xác suất ước lượng cho lớp 1. Nhãn lấy trực tiếp từ `predict()` của SVM; xác suất chỉ để tham khảo, không dùng ngưỡng 0,5 tự đặt để ghi đè nhãn.”
+“Sau khi nhấn Xem kết quả, ứng dụng hiển thị lời kết luận bằng tiếng Việt (có dấu hiệu nguy cơ hoặc chưa thấy dấu hiệu rõ rệt) kèm điểm nguy cơ dạng phần trăm. Kết luận lấy trực tiếp từ `predict()` của SVM; điểm nguy cơ chỉ để tham khảo, không dùng ngưỡng 0,5 tự đặt để ghi đè kết luận. Có hai nút ví dụ để nạp nhanh một ca nguy cơ thấp và một ca nguy cơ cao.”
 
 **Kiểm thử**
 
