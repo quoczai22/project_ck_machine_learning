@@ -1,8 +1,12 @@
-﻿
-# File model baseline do 4_modeling/01_baseline tu sinh khi chay lai (khong can nop)
-4_modeling/01_baseline/models/
+# Ket qua chay (do script sinh ra) khong nop kem ma nguon
+[1-4]_*/**/*.csv
+[1-4]_*/**/*.xlsx
+[1-4]_*/**/*.png
+[1-4]_*/**/*.json
+[1-4]_*/**/*.log
+[1-4]_*/**/*.pkl
+[1-4]_*/**/*.joblib
+*.runlog
 __pycache__/
 *.pyc
 .pytest_cache/
-*.runlog
-4_modeling/02_gridsearch/*.joblib
