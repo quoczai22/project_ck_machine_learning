@@ -6,7 +6,7 @@ import streamlit as st
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
-from prediction import DEFAULT_METADATA, FEATURE_LABELS_VI, load_artifact, predict_patient
+from prediction import DEFAULT_METADATA, load_artifact, predict_patient
 
 st.set_page_config(page_title="Sàng lọc nguy cơ tiểu đường", page_icon="🩺", layout="centered")
 
@@ -138,12 +138,6 @@ if submitted:
                     "Hãy xem đây là trường hợp ở ranh giới và nên theo dõi thêm."
                 )
 
-        if result["missing_fields_imputed"]:
-            names = ", ".join(FEATURE_LABELS_VI[f] for f in result["missing_fields_imputed"])
-            st.info(
-                f"Các chỉ số bạn để 0 được coi là **chưa đo**: {names}. "
-                "Ứng dụng đã thay bằng giá trị trung vị của dữ liệu huấn luyện, nên kết quả kém chắc chắn hơn."
-            )
         st.caption("Kết quả chỉ mang tính tham khảo và chỉ dựa trên 8 chỉ số đã nhập.")
 
 # ---------- Giải thích độ tin cậy ----------

@@ -166,9 +166,9 @@ def test_app_example_buttons_load_values_and_predict():
     assert len(at.success) == 1 and "Chưa thấy" in at.success[0].value
 
 
-def test_app_zero_glucose_shows_imputation_notice():
+def test_app_zero_glucose_still_predicts():
     at = _app()
     at.number_input(key="Glucose").set_value(0.0)
     _button(at, "Xem kết quả").click().run()
     assert not at.exception
-    assert any("Đường huyết" in i.value and "chưa đo" in i.value for i in at.info)
+    assert len(at.metric) == 1
