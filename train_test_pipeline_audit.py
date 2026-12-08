@@ -2,7 +2,8 @@
 import numpy as np
 import pandas as pd
 
-from google.colab import files
+import sys
+from pathlib import Path
 
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.ensemble import RandomForestClassifier
@@ -17,14 +18,15 @@ from sklearn.preprocessing import StandardScaler
 # 1. CHOOSE THE CSV FILE
 # ============================================================
 
-print("Choose pima_indians_zero_as_missing_NaN.csv")
+# Mac dinh doc file da xu ly 0 -> NaN cua Viec 5; co the truyen duong dan CSV khac qua doi so dong lenh.
+DEFAULT_CSV = (
+    Path(__file__).resolve().parent
+    / "Tien_Xu_Li" / "Viec_5" / "pima_indians_zero_as_missing_NaN.csv"
+)
+file_name = sys.argv[1] if len(sys.argv) > 1 else str(DEFAULT_CSV)
 
-uploaded = files.upload()
-
-if not uploaded:
-    raise RuntimeError("No CSV file was selected.")
-
-file_name = next(iter(uploaded))
+if not Path(file_name).exists():
+    raise FileNotFoundError(f"Khong tim thay file CSV: {file_name}")
 
 df = pd.read_csv(file_name)
 
@@ -286,8 +288,8 @@ audit_log.to_csv(
 
 print(f"\nSaved audit log: {output_file}")
 
-# Download the log even if the audit fails.
-files.download(output_file)
+# Log da duoc luu o tren; khong con tai file kieu Colab.
+print(f"Audit log: {output_file}")
 
 
 # ============================================================
