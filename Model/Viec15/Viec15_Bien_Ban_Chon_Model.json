@@ -4,7 +4,7 @@
     "Ngay_Xac_Nhan": "2026-11-05",
     "Xac_Nhan_Tolerance_0_03": "Lua chon nhay voi tolerance; 0.03 da duoc chot truoc theo Bien_ban_chot_nguong_0_03.",
     "Protocol_Metric": "Outcome=1 la duong tinh; Recall uu tien chinh",
-    "Dataset": "C:\\Users\\kienq\\pima_fix_20261208\\Tien_Xu_Li\\Viec_5\\pima_indians_zero_as_missing_NaN.csv",
+    "Dataset": "Tien_Xu_Li/Viec_5/pima_indians_zero_as_missing_NaN.csv",
     "Target": "Outcome",
     "Phuong_phap": "StratifiedKFold + GridSearchCV",
     "So_Fold": 5,

@@ -1059,7 +1059,7 @@ selection_memo = {
     "Ngay_Xac_Nhan": "2026-11-05",
     "Xac_Nhan_Tolerance_0_03": "Lua chon nhay voi tolerance; 0.03 da duoc chot truoc theo Bien_ban_chot_nguong_0_03.",
     "Protocol_Metric": "Outcome=1 la duong tinh; Recall uu tien chinh",
-    "Dataset": str(DATA_PATH),
+    "Dataset": DATA_PATH.relative_to(PROJECT_ROOT).as_posix(),
     "Target": TARGET_COL,
     "Phuong_phap": "StratifiedKFold + GridSearchCV",
     "So_Fold": N_SPLITS,
