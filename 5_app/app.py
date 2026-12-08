@@ -53,10 +53,6 @@ def get_metadata():
 # ---------- Đầu trang ----------
 st.title("🩺 Sàng lọc nguy cơ tiểu đường")
 st.caption("Ứng dụng minh họa học máy cho môn Học máy, dùng bộ dữ liệu Pima Indians Diabetes")
-st.warning(
-    "Đây chỉ là công cụ học tập. Kết quả **không phải chẩn đoán y khoa** và không thay thế việc "
-    "khám, xét nghiệm hay tư vấn của bác sĩ."
-)
 
 try:
     artifact = get_artifact()
