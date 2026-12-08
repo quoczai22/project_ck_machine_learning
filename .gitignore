@@ -1,0 +1,6 @@
+﻿
+# File model baseline do Model/Viec13 tu sinh khi chay lai (khong can nop)
+Model/Viec13/models/
+__pycache__/
+*.pyc
+.pytest_cache/

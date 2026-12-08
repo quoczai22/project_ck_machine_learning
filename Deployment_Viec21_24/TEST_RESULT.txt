@@ -1,0 +1,32 @@
+﻿KET QUA KIEM THU (cap nhat 08/12/2026)
+======================================
+Moi truong (moi truong ao sach, cai dung requirements.txt)
+- Python 3.11.16 (Windows), scikit-learn 1.9.0, Streamlit 1.64.0, pandas 3.1.2, numpy 2.4.6
+
+1) Test tu dong
+Lenh: python -I -m pytest -q -p no:cacheprovider -W error::sklearn.exceptions.InconsistentVersionWarning
+Ket qua: 21 passed in 4.20s (khong co InconsistentVersionWarning).
+Gom: 6 test goc (nap artifact, thu tu 9 feature, cong thuc ratio, zero-as-missing, validate, du doan end-to-end)
+va 15 test bo sung: gia tri khong phai so, Pregnancies/Age khong nguyen, bien Age 17/18, NaN/inf,
+BMI = 0, Pregnancies = 0, thieu artifact, kiem thu giao dien bang streamlit.testing (mac dinh, Glucose = 0),
+va doi chieu 154 dong Test.
+
+2) Doi chieu 154 dong Test (test_reproduces_reported_test_metrics)
+Chia du lieu goc 80/20, stratify, random_state=42 -> 154 dong (54 duong). Chay predict_patient tung dong.
+Khop 4 chu so thap phan: Accuracy 0.6688, Precision 0.5190, Recall 0.7593, F1 0.6165, ROC-AUC 0.7831.
+Luu y: 25/154 dong co nhan predict() khac phia nguong xac suat 0.5; app hien ghi chu giai thich.
+
+3) Kiem thu tren trinh duyet that (trinh duyet nhung cua Orca, streamlit run app.py, cong 8765)
+Anh chup: docs/screenshots/ (ca 1, ca 3, ca 4). Console trinh duyet khong co loi.
+- Ca 1: gia tri mac dinh -> Outcome = 0, xac suat 11.2% (tinh truc tiep 11.22%).
+- Ca 2: Insulin = 0, SkinThickness = 0 -> Outcome = 0, 15.2% (tinh truc tiep 15.20%),
+  co thong bao SkinThickness, Insulin duoc xem la thieu va impute.
+- Ca 3: dong Test so 532 (Pregnancies 1, Glucose 86, BloodPressure 66, SkinThickness 52, Insulin 65,
+  BMI 41.3, DPF 0.917, Age 29) -> Outcome = 1, xac suat 31.7%, co ghi chu nhan va xac suat co the khac phia 50%.
+- Ca 4: tat ca o o can tren -> Outcome = 1, 50.0%.
+
+Chua kiem thu tren trinh duyet that (can nguoi phu trach chay them truoc buoi demo)
+- UI-03 (Pregnancies = 0), UI-05 (BMI = 0), UI-06 (gioi han o nhap), UI-07 (tai lai trang), UI-08 (doi ten artifact).
+  Cac truong hop nay da duoc kiem bang streamlit.testing / test tu dong (muc 1) nhung chua chay tren trinh duyet.
+- Chua thu tren trinh duyet khac ngoai trinh duyet nhung cua Orca.
+- Artifact duoc luu bang scikit-learn 1.9.0; khong nap bang phien ban khac.
