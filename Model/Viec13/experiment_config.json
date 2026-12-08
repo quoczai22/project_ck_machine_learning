@@ -1,5 +1,5 @@
 {
-    "dataset_path": "C:\\HocMay\\Do_An_Hoc_May\\Tien_Xu_Li\\Viec_5\\pima_indians_zero_as_missing_NaN.csv",
+    "dataset_path": "Tien_Xu_Li/Viec_5/pima_indians_zero_as_missing_NaN.csv",
     "target_column": "Class",
     "random_state": 42,
     "test_size": 0.2,
