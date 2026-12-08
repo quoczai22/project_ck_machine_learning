@@ -28,42 +28,78 @@ Yêu cầu Python 3.11 trở lên. `scikit-learn` được ghim đúng phiên b�
 
 ## Cấu trúc thư mục
 
-| Thư mục / file | Nội dung |
+Các thư mục đánh số theo đúng thứ tự của quy trình học máy.
+
+```
+.
+├── data/
+│   ├── raw/            Dữ liệu gốc (không tiêu đề) và bản có tiêu đề
+│   └── processed/      pima_zero_as_nan.csv (0 → NaN) và split/ (X/y Train, Test)
+├── 1_eda/              Khám phá dữ liệu
+│   ├── notebooks/      EDA.ipynb và các notebook đọc/kiểm tra dữ liệu
+│   ├── reports/        Bảng thống kê, tương quan, số giá trị 0, SHA-256 của dữ liệu
+│   └── figures/        Biểu đồ phân phối, boxplot, nhãn, tương quan
+├── 2_preprocessing/    Tiền xử lý
+│   ├── 01_missing_values/   Quyết định xử lý giá trị 0 → NaN
+│   ├── 02_pipeline_design/  Sơ đồ pipeline, kiểm tra tác động của giá trị 0
+│   ├── 03_train_test_split/ Chia 80/20 phân tầng, biên bản kiểm tra
+│   └── 04_leakage_audit/    Script và log kiểm tra rò rỉ dữ liệu
+├── 3_feature_engineering/
+│   ├── 01_baseline_features/    Baseline trên đặc trưng gốc
+│   ├── 02_feature_experiments/  Thử nghiệm các nhóm đặc trưng mới
+│   └── 03_feature_selection/    Chọn đặc trưng (chỉ dùng Train)
+├── 4_modeling/
+│   ├── 01_baseline/        3 thuật toán × 5 kịch bản đặc trưng, CV trên Train
+│   ├── 02_gridsearch/      GridSearchCV và so sánh class_weight
+│   └── 03_model_selection/ Chọn mô hình cuối, đánh giá Test, lưu Selected_Model.joblib
+├── 5_app/              Ứng dụng Streamlit, artifact mô hình, test, tài liệu demo
+├── docs/               Biên bản review, tài liệu lý thuyết
+├── requirements.txt
+└── README.md
+```
+
+Ghi chú: các tệp `code.txt` trong `2_preprocessing/` là các ô chạy trên Google Colab, không phải script chạy được.
+
+### Đối chiếu với danh sách việc của học phần
+
+| Việc | Thư mục mới |
 |---|---|
-| `Pima-Indians-Diabetes/` | Dữ liệu gốc (`data/raw`), notebook EDA, bảng thống kê và biểu đồ khám phá |
-| `Tien_Xu_Li/Viec_5` đến `Viec_8` | Tiền xử lý: 0 thành NaN, chia Train/Test 80/20, kiểm tra phân tầng và rò rỉ. `code.txt` là các ô chạy trên Google Colab, không phải script |
-| `Feature_Engineering/Viec9` đến `Viec11` | Baseline, thử nghiệm đặc trưng, chọn đặc trưng (chỉ Train) |
-| `Model/Viec13` | Baseline 3 thuật toán × 5 kịch bản đặc trưng, CV trên Train |
-| `Model/Viec14` | GridSearchCV và so sánh `class_weight` |
-| `Model/Viec15` | Chọn candidate cuối, đánh giá Test, lưu `Viec15_Selected_Model.joblib` |
-| `Deployment_Viec21_24/` | Artifact, ứng dụng Streamlit, test, tài liệu demo |
-| `train_test_pipeline_audit.py`, `cv_fold_train_audit.py` | Script audit tách tập và CV (pipeline minh họa Random Forest 8 đặc trưng, không phải pipeline SVM cuối) |
-| `docs/` | Biên bản review tổng hợp |
+| 5 | `2_preprocessing/01_missing_values` |
+| 6 | `2_preprocessing/02_pipeline_design` |
+| 7 | `2_preprocessing/03_train_test_split` |
+| 8 | `2_preprocessing/04_leakage_audit` |
+| 9 | `3_feature_engineering/01_baseline_features` |
+| 10 | `3_feature_engineering/02_feature_experiments` |
+| 11 | `3_feature_engineering/03_feature_selection` |
+| 13 | `4_modeling/01_baseline` |
+| 14 | `4_modeling/02_gridsearch` |
+| 15 | `4_modeling/03_model_selection` |
+| 21–24 | `5_app` |
 
 ## Chạy lại (từ thư mục gốc của repo)
 
 ```bash
-python Feature_Engineering/Viec9/viec9_baseline.py
-python Feature_Engineering/Viec10/viec10_experiments.py
-python Feature_Engineering/Viec11/viec11_feature_selection.py
-python Model/Viec13/viec13_baseline.py
-python Model/Viec14/viec14_gridsearch.py           # khoảng 1 phút
-python Model/Viec15/viec15_model_selection.py      # khoảng 3 phút
-python train_test_pipeline_audit.py                # tùy chọn: truyền đường dẫn CSV khác làm đối số
-python cv_fold_train_audit.py
+python 3_feature_engineering/01_baseline_features/baseline_features.py
+python 3_feature_engineering/02_feature_experiments/feature_experiments.py
+python 3_feature_engineering/03_feature_selection/feature_selection.py
+python 4_modeling/01_baseline/baseline.py
+python 4_modeling/02_gridsearch/gridsearch.py            # khoảng 1 phút
+python 4_modeling/03_model_selection/model_selection.py  # khoảng 3 phút
+python 2_preprocessing/04_leakage_audit/train_test_pipeline_audit.py   # tùy chọn: truyền đường dẫn CSV khác
+python 2_preprocessing/04_leakage_audit/cv_fold_train_audit.py
 ```
 
-Script ghi kết quả vào chính thư mục của nó. `viec15_model_selection.py` sinh lại toàn bộ bảng, biểu đồ và `Viec15_Selected_Model.joblib`; chạy lại cho ra đúng mô hình và chỉ số ở bảng trên.
+Mỗi script ghi kết quả vào chính thư mục của nó. `model_selection.py` sinh lại toàn bộ bảng, biểu đồ và `Selected_Model.joblib`; chạy lại cho ra đúng mô hình và chỉ số ở bảng trên. Hai script audit dùng pipeline Random Forest 8 đặc trưng để minh họa kiểm tra rò rỉ, không phải pipeline SVM cuối.
 
 ## Chạy ứng dụng minh họa
 
 ```bash
-cd Deployment_Viec21_24
-python -m pytest -q          # 21 test, gồm đối chiếu 154 dòng Test với chỉ số ở trên
+cd 5_app
+python -m pytest -q          # 22 test, gồm đối chiếu 154 dòng Test với chỉ số ở trên
 python -m streamlit run app.py
 ```
 
-Ứng dụng nạp `artifacts/pipeline.joblib`, không huấn luyện lại. Chi tiết, kết quả kiểm thử và checklist ở `Deployment_Viec21_24/README.md`, `TEST_RESULT.txt`, `docs/TEST_CHECKLIST.md`.
+Ứng dụng nạp `artifacts/pipeline.joblib`, không huấn luyện lại. Chi tiết, kết quả kiểm thử và checklist ở `5_app/README.md`, `5_app/TEST_RESULT.txt`, `5_app/docs/TEST_CHECKLIST.md`.
 
 ## Quy ước xử lý dữ liệu (huấn luyện và dự đoán dùng chung)
 
@@ -75,8 +111,8 @@ python -m streamlit run app.py
 ## Hạn chế đã biết
 
 - Tập Test (154 mẫu) đã được xem nhiều lần trong quá trình phát triển, nên chỉ số Test không phải một lần đánh giá độc lập hoàn toàn.
-- Kết quả chọn mô hình nhạy với ngưỡng dung sai: với dung sai nhỏ hơn 0,03 thì candidate được chọn đổi (xem `Model/Viec15/Viec15_Sensitivity_Tolerance.csv`).
-- `Model/Viec14` và `Model/Viec15` dùng lưới Random Forest khác nhau nên số của Random Forest ở hai nơi lệch nhau. SVM và Logistic Regression khớp.
+- Kết quả chọn mô hình nhạy với ngưỡng dung sai: với dung sai nhỏ hơn 0,03 thì candidate được chọn đổi (xem `4_modeling/03_model_selection/Sensitivity_Tolerance.csv`).
+- `4_modeling/02_gridsearch` và `4_modeling/03_model_selection` dùng lưới Random Forest khác nhau nên số của Random Forest ở hai nơi lệch nhau. SVM và Logistic Regression khớp.
 - Với đầu vào chỉ thiếu một trong hai cột `Glucose` hoặc `BMI`, `Glucose_BMI_Ratio` bị điền median thay vì tính từ cột còn lại.
 - Từ scikit-learn 1.9, tham số `probability` của `SVC` phát cảnh báo ngừng hỗ trợ (sẽ bị gỡ ở 1.11).
 
