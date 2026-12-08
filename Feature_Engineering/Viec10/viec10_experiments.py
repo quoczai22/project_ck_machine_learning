@@ -1,3 +1,9 @@
+import os
+from pathlib import Path
+
+# Chay duoc tu bat ky thu muc nao: duong dan tuong doi va file log tinh theo thu muc cua script.
+os.chdir(Path(__file__).resolve().parent)
+
 import pandas as pd
 import numpy as np
 import logging

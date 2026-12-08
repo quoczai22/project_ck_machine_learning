@@ -25,6 +25,7 @@ from sklearn.model_selection import (
     train_test_split,
     StratifiedKFold,
     GridSearchCV,
+    cross_val_predict,
 )
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
@@ -156,61 +157,10 @@ def is_diabetes_dataset(path):
 
 
 def find_dataset():
-    preferred_paths = [
-        PROJECT_ROOT / "Model" / "Tien_Xu_Li"
-        / "pima-indians-diabetes.csv",
-
-        PROJECT_ROOT / "Model" / "Tien_Xu_Li"
-        / "pima_indian_diabetes.csv",
-
-        PROJECT_ROOT / "Model" / "Viec14"
-        / "pima-indians-diabetes.csv",
-
-        PROJECT_ROOT / "pima-indians-diabetes.csv",
-
-        PROJECT_ROOT / "Feature_Engineering" / "Viec9"
-        / "pima-indians-diabetes.csv",
-    ]
-
-    for path in preferred_paths:
-        if path.is_file() and is_diabetes_dataset(path):
-            return path
-
-    excluded = {
-        ".git",
-        ".venv",
-        "venv",
-        "__pycache__",
-        ".ipynb_checkpoints",
-    }
-
-    for path in PROJECT_ROOT.rglob("*.csv"):
-        if any(part.lower() in excluded for part in path.parts):
-            continue
-
-        # Khong xem cac bang ket qua la dataset goc
-        filename = path.name.lower()
-        if any(
-            word in filename
-            for word in [
-                "classification_report",
-                "model_results",
-                "gridsearch",
-                "cv_results",
-                "comparison",
-                "experiment_summary",
-            ]
-        ):
-            continue
-
-        if is_diabetes_dataset(path):
-            return path
-
-    raise FileNotFoundError(
-        "Khong tim thay dataset Pima Indians Diabetes.\n"
-        "Hay kiem tra file pima-indians-diabetes.csv "
-        "trong project."
-    )
+    path = PROJECT_ROOT / "Tien_Xu_Li" / "Viec_5" / "pima_indians_zero_as_missing_NaN.csv"
+    if not path.is_file():
+        raise FileNotFoundError(f"Thieu dataset bat buoc: {path}")
+    return path
 
 
 DATA_PATH = find_dataset()
@@ -523,7 +473,7 @@ MODEL_CONFIGS = {
             )),
         ]),
         "param_grid": {
-            "model__n_estimators": [100, 200],
+            "model__n_estimators": [200, 400],
             "model__max_depth": [None, 8],
             "model__min_samples_leaf": [1, 3],
             "model__class_weight": [None, "balanced"],
@@ -923,7 +873,7 @@ sensitivity_df.to_csv(
     encoding="utf-8-sig",
 )
 
-# Phân tích tương tự trên toàn bộ 171 candidate của GridSearch
+# Phân tích tương tự trên toàn bộ 170 candidate của GridSearch
 sensitivity_all_rows = []
 max_f1_all = all_cv_df["Mean_CV_F1"].max()
 max_auc_all = all_cv_df["Mean_CV_ROC_AUC"].max()
@@ -1107,7 +1057,7 @@ selection_memo = {
     "Tieu_de": "BIEN BAN CHON CANDIDATE MODEL - VIEC 15",
     "Nguoi_Xac_Nhan": "Nguyen Tan Hieu (Modeling) & Kien Quoc (Evaluation)",
     "Ngay_Xac_Nhan": "2026-11-05",
-    "Xac_Nhan_Tolerance_0_03": "GIU NGUYEN 0.03 (on dinh tuyet doi, bo rang buoc van ra cung model)",
+    "Xac_Nhan_Tolerance_0_03": "Lua chon nhay voi tolerance; 0.03 da duoc chot truoc theo Bien_ban_chot_nguong_0_03.",
     "Protocol_Metric": "Outcome=1 la duong tinh; Recall uu tien chinh",
     "Dataset": str(DATA_PATH),
     "Target": TARGET_COL,
@@ -1170,7 +1120,7 @@ memo_table = pd.DataFrame([
     {"Noi_Dung": "Quy tac", "Gia_Tri": selection_reason},
     {"Noi_Dung": "Nguoi xac nhan", "Gia_Tri": "Nguyen Tan Hieu & Kien Quoc"},
     {"Noi_Dung": "Ngay xac nhan", "Gia_Tri": "2026-11-05"},
-    {"Noi_Dung": "Xac nhan tolerance 0.03", "Gia_Tri": "CHOT 0.030 (toi uu Recall=79.47%, dat nguong 1.5*std)"},
+    {"Noi_Dung": "Xac nhan tolerance 0.03", "Gia_Tri": "Lua chon nhay voi tolerance; 0.03 da duoc chot truoc theo Bien_ban_chot_nguong_0_03."},
 ])
 
 memo_table.to_csv(
@@ -1332,6 +1282,19 @@ for metric, title, filename in [
 # 15. KIEM TRA TEST SAU KHI DA CHOT MODEL
 # ============================================================
 
+# Chon quy tac gan nhan chi bang du doan out-of-fold tren Train.
+cv_pred = cross_val_predict(selected_model, X_train_selected, y_train, cv=cv, method="predict")
+cv_proba = cross_val_predict(selected_model, X_train_selected, y_train, cv=cv, method="predict_proba")[:, 1]
+cv_pred_proba_05 = (cv_proba >= 0.5).astype(int)
+cv_recall_predict = recall_score(y_train, cv_pred)
+cv_recall_proba = recall_score(y_train, cv_pred_proba_05)
+if cv_recall_proba > cv_recall_predict:
+    raise RuntimeError(
+        f"CV Train uu tien proba >= 0.5 ({cv_recall_proba:.4f}) "
+        f"hon predict() ({cv_recall_predict:.4f}); dung de xem xet truoc khi doi output."
+    )
+print(f"Quy tac nhan chot tren CV Train: predict() (Recall {cv_recall_predict:.4f} vs {cv_recall_proba:.4f})")
+
 # Phan nay chi danh gia model da duoc chon.
 # Tuyet doi khong quay lai chon candidate dua tren ket qua Test.
 
@@ -1403,9 +1366,9 @@ svm_label_comparison = pd.DataFrame([
     }
 ])
 print(svm_label_comparison.round(4).to_string(index=False))
-print("\n[CHOT QUYET DINH]: CHON PHUONG AN (a) - Giu predict() nhu hien tai.")
-print(f"Ly do: class_weight='balanced' tich hop trong le margin giup dat Recall {recall_score(y_test, y_test_pred):.2%}.")
-print(f"Neu ep proba >= 0.5 se lam Recall roi xuong con {recall_score(y_test, y_test_pred_proba_05):.2%}, bo sot nghiem trong ca benh.")
+print("\n[CHOT QUYET DINH TREN CV TRAIN]: CHON PHUONG AN (a) - Giu predict().")
+print(f"Recall CV Train: predict()={cv_recall_predict:.2%}; proba >= 0.5={cv_recall_proba:.2%}.")
+print("Bang Test tren chi de bao cao sau khi chot quy tac.")
 
 svm_label_comparison.to_csv(OUTPUT_DIR / "Viec15_So_Sanh_SVM_Predict_vs_Proba.csv", index=False, encoding="utf-8-sig")
 
@@ -1464,9 +1427,9 @@ plt.close(fig)
 # ============================================================
 
 config = {
-    "project_root": str(PROJECT_ROOT),
-    "dataset_path": str(DATA_PATH),
-    "output_dir": str(OUTPUT_DIR),
+    "project_root": ".",
+    "dataset_path": DATA_PATH.relative_to(PROJECT_ROOT).as_posix(),
+    "output_dir": OUTPUT_DIR.relative_to(PROJECT_ROOT).as_posix(),
     "target_column": TARGET_COL,
     "random_state": RANDOM_STATE,
     "test_size": TEST_SIZE,

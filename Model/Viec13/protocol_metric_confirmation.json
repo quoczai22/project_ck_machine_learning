@@ -1,0 +1,16 @@
+{
+    "Positive_Class": "Outcome = 1 (Nguoi mac benh tieu duong)",
+    "Negative_Class": "Outcome = 0 (Nguoi khong mac benh tieu duong)",
+    "Primary_Metric": "Recall (Do nhay lam sang - uu tien hang dau de tranh bo sot benh / False Negative)",
+    "Secondary_Metrics": [
+        "Accuracy (Do chinh xac tong the)",
+        "Precision (Kiem soat ty le du doan duong tinh that)",
+        "F1-Score (Trung binh dieu hoa giua Precision va Recall)",
+        "ROC-AUC (Kha nang phan biet xac suat tong the)",
+        "PR-AUC (Average Precision - danh gia tot tren du lieu mat can bang lop)"
+    ],
+    "Nguoi_Xac_Nhan_Modeling": "Nguyen Tan Hieu",
+    "Nguoi_Xac_Nhan_Evaluation": "Kien Quoc",
+    "Ngay_Xac_Nhan": "2026-11-08",
+    "Trang_Thai": "DA CHOT PROTOCOL"
+}
