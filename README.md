@@ -28,10 +28,13 @@ Yêu cầu Python 3.11 trở lên. `scikit-learn` được ghim đúng phiên b�
 
 ## Cấu trúc thư mục
 
-Repo này chỉ chứa mã nguồn. Dữ liệu và kết quả chạy (bảng, biểu đồ, mô hình trung gian) không nộp kèm; script tự sinh lại kết quả khi chạy.
+Repo gồm mã nguồn, dữ liệu (`data/`) và báo cáo (`report/`). Kết quả chạy (bảng, biểu đồ, mô hình trung gian) không nộp kèm; script tự sinh lại khi chạy.
 
 ```
 .
+├── data/
+│   ├── raw/                Dữ liệu gốc
+│   └── processed/          Dữ liệu 0 → NaN và tập Train/Test (split/)
 ├── 1_eda/notebooks/        Notebook khám phá dữ liệu
 ├── 2_preprocessing/        Tiền xử lý
 │   ├── 01_missing_values/  code.txt (ô Colab): xử lý giá trị 0 → NaN
@@ -47,6 +50,7 @@ Repo này chỉ chứa mã nguồn. Dữ liệu và kết quả chạy (bảng, 
 │   ├── 02_gridsearch/gridsearch.py        GridSearchCV và so sánh class_weight
 │   └── 03_model_selection/model_selection.py   Chọn mô hình cuối, đánh giá Test
 ├── 5_app/                  Ứng dụng Streamlit, mô hình đã lưu (artifacts/), test
+├── report/                 Báo cáo cuối kỳ (Word) và script sinh báo cáo
 ├── requirements.txt
 └── README.md
 ```
@@ -69,9 +73,9 @@ Ghi chú: các tệp `code.txt` là các ô chạy trên Google Colab, không ph
 | 15 | `4_modeling/03_model_selection` |
 | 21–24 | `5_app` |
 
-## Dữ liệu (tải qua liên kết riêng)
+## Dữ liệu
 
-Dữ liệu không nằm trong repo. Tải về từ liên kết nhóm cung cấp và đặt đúng đường dẫn dưới đây (từ thư mục gốc của repo):
+Dữ liệu nằm trong `data/` và các script đọc đúng đường dẫn này (tính từ thư mục gốc của repo):
 
 | Tệp | Dùng cho |
 |---|---|
@@ -79,9 +83,9 @@ Dữ liệu không nằm trong repo. Tải về từ liên kết nhóm cung cấ
 | `data/processed/pima_zero_as_nan.csv` | `baseline.py`, `model_selection.py`, hai script audit |
 | `data/processed/split/X_train.csv`, `y_train.csv` (và `X_test.csv`, `y_test.csv`) | 3 script trong `3_feature_engineering` |
 
-Các tệp trong `data/processed/` do các ô Colab trong `2_preprocessing/*/code.txt` sinh ra từ tệp gốc. Không có dữ liệu thì ứng dụng demo vẫn chạy được (chỉ cần `5_app/artifacts/`), nhưng các script huấn luyện và test đối chiếu Test thì không.
+`data/raw/pima-indians-diabetes_with_header.csv` là bản có dòng tiêu đề của dữ liệu gốc. Các tệp trong `data/processed/` do các ô Colab trong `2_preprocessing/*/code.txt` sinh ra từ tệp gốc, không có script cục bộ tái tạo.
 
-## Chạy lại (từ thư mục gốc của repo, sau khi đã đặt dữ liệu)
+## Chạy lại (từ thư mục gốc của repo)
 
 ```bash
 python 3_feature_engineering/01_baseline_features/baseline_features.py
@@ -95,6 +99,10 @@ python 2_preprocessing/04_leakage_audit/cv_fold_train_audit.py
 ```
 
 Mỗi script ghi kết quả vào chính thư mục của nó (các tệp này được `.gitignore` bỏ qua). `model_selection.py` sinh lại toàn bộ bảng, biểu đồ và `Selected_Model.joblib`; chạy lại cho ra đúng mô hình và chỉ số ở bảng kết quả trên. Hai script audit dùng pipeline Random Forest 8 đặc trưng để minh họa kiểm tra rò rỉ, không phải pipeline SVM cuối.
+
+## Báo cáo
+
+`report/Bao_Cao_Cuoi_Ky_Pima_Diabetes.docx` là báo cáo cuối kỳ. `report/build_bao_cao.py` là script đã dùng để sinh bản nháp đầu tiên; script đọc các bảng và hình kết quả (EDA, sơ đồ pipeline, ảnh giao diện) vốn không nằm trong repo, nên không chạy lại được từ repo này. Hãy chỉnh sửa trực tiếp file Word.
 
 ## Chạy ứng dụng minh họa
 
