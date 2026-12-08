@@ -49,8 +49,8 @@ Repo gồm mã nguồn, dữ liệu (`data/`) và báo cáo (`report/`). Kết q
 │   ├── 01_baseline/baseline.py            3 thuật toán × 5 kịch bản đặc trưng, CV trên Train
 │   ├── 02_gridsearch/gridsearch.py        GridSearchCV và so sánh class_weight
 │   └── 03_model_selection/model_selection.py   Chọn mô hình cuối, đánh giá Test
-├── 5_app/                  Ứng dụng Streamlit, mô hình đã lưu (artifacts/), test
-├── report/                 Báo cáo cuối kỳ (Word) và script sinh báo cáo
+├── 5_app/                  Ứng dụng Streamlit, mô hình đã lưu (artifacts/), test, requirements.txt riêng của ứng dụng
+├── report/                 Báo cáo cuối kỳ (Word)
 ├── requirements.txt
 └── README.md
 ```
@@ -83,7 +83,7 @@ Dữ liệu nằm trong `data/` và các script đọc đúng đường dẫn n�
 | `data/processed/pima_zero_as_nan.csv` | `baseline.py`, `model_selection.py`, hai script audit |
 | `data/processed/split/X_train.csv`, `y_train.csv` (và `X_test.csv`, `y_test.csv`) | 3 script trong `3_feature_engineering` |
 
-`data/raw/pima-indians-diabetes_with_header.csv` là bản có dòng tiêu đề của dữ liệu gốc. Các tệp trong `data/processed/` do các ô Colab trong `2_preprocessing/*/code.txt` sinh ra từ tệp gốc, không có script cục bộ tái tạo.
+Các tệp trong `data/processed/` do các ô Colab trong `2_preprocessing/*/code.txt` sinh ra từ tệp gốc, không có script cục bộ tái tạo.
 
 ## Chạy lại (từ thư mục gốc của repo)
 
@@ -102,7 +102,7 @@ Mỗi script ghi kết quả vào chính thư mục của nó (các tệp này �
 
 ## Báo cáo
 
-`report/Bao_Cao_Cuoi_Ky_Pima_Diabetes.docx` là báo cáo cuối kỳ. `report/build_bao_cao.py` là script đã dùng để sinh bản nháp đầu tiên; script đọc các bảng và hình kết quả (EDA, sơ đồ pipeline, ảnh giao diện) vốn không nằm trong repo, nên không chạy lại được từ repo này. Hãy chỉnh sửa trực tiếp file Word.
+`report/Bao_Cao_Cuoi_Ky_Pima_Diabetes.docx` là báo cáo cuối kỳ (Word).
 
 ## Chạy ứng dụng minh họa
 
@@ -112,7 +112,7 @@ python -m pytest -q          # 22 test (test đối chiếu 154 dòng Test cần
 python -m streamlit run app.py
 ```
 
-Ứng dụng nạp `artifacts/pipeline.joblib`, không huấn luyện lại. Chi tiết ở `5_app/README.md`.
+Ứng dụng nạp `artifacts/pipeline.joblib`, không huấn luyện lại. Ứng dụng có `5_app/requirements.txt` riêng nếu chỉ muốn chạy demo mà không cài toàn bộ thư viện huấn luyện.
 
 ## Quy ước xử lý dữ liệu (huấn luyện và dự đoán dùng chung)
 
