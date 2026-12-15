@@ -8,14 +8,14 @@
 
 Môn Học máy (mã học phần 010110103604), Khoa Công nghệ thông tin, Trường Đại học Công Thương TP. Hồ Chí Minh. Giảng viên hướng dẫn: Nguyễn Thị Huyền Trang. **Nhóm 9**:
 
-| Thành viên | MSSV |
-|---|---|
-| Trịnh Hữu Kiến Quốc (nhóm trưởng) | 2001240399 |
-| Đoàn Tô Gia Bảo | 2001240026 |
-| Nguyễn Tấn Kỳ | 2001240240 |
-| Nguyễn Tấn Hiệu | 2001240137 |
-| Phạm Khắc Tùng | 2001240542 |
-| Đào Sỹ Luân | 2001240265 |
+| Thành viên |
+|---|
+| Trịnh Hữu Kiến Quốc (nhóm trưởng) |
+| Đoàn Tô Gia Bảo |
+| Nguyễn Tấn Kỳ |
+| Nguyễn Tấn Hiệu |
+| Phạm Khắc Tùng |
+| Đào Sỹ Luân |
 
 ## Kết quả
 
