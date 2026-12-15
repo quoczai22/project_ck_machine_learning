@@ -4,6 +4,19 @@
 
 Đây là sản phẩm học tập, **không phải công cụ chẩn đoán y khoa**.
 
+## Thông tin nhóm
+
+Môn Học máy (mã học phần 010110103604), Khoa Công nghệ thông tin, Trường Đại học Công Thương TP. Hồ Chí Minh. Giảng viên hướng dẫn: Nguyễn Thị Huyền Trang. **Nhóm 9**:
+
+| Thành viên |
+|---|
+| Trịnh Hữu Kiến Quốc (nhóm trưởng) |
+| Đoàn Tô Gia Bảo |
+| Nguyễn Tấn Kỳ |
+| Nguyễn Tấn Hiệu |
+| Phạm Khắc Tùng |
+| Đào Sỹ Luân |
+
 ## Kết quả
 
 Mô hình chốt: **SVM nhân RBF** (`C=0.1`, `gamma='scale'`, `class_weight='balanced'`) trên 9 đặc trưng (8 chỉ số gốc + `Glucose_BMI_Ratio`). Mô hình được chọn bằng `StratifiedKFold(5)` + `GridSearchCV` chỉ trên tập Train, ưu tiên Recall với ràng buộc F1 và ROC-AUC không thấp hơn mức tốt nhất quá 0,03.
@@ -16,7 +29,7 @@ Mô hình chốt: **SVM nhân RBF** (`C=0.1`, `gamma='scale'`, `class_weight='ba
 | F1 | 0,6713 | 0,6165 |
 | ROC-AUC | 0,8303 | 0,7831 |
 
-Ma trận nhầm lẫn trên Test: TN 62, FP 38, FN 13, TP 41. Tập Test nhỏ nên kết quả dao động mạnh: khoảng tin cậy bootstrap 95% của ROC-AUC Test là 0,708 đến 0,853.
+Ma trận nhầm lẫn trên Test: TN 62, FP 38, FN 13, TP 41. Tập Test nhỏ nên kết quả dao động mạnh: khoảng tin cậy bootstrap 95% của ROC-AUC Test là 0,708 đến 0,853 và của Recall là 0,640 đến 0,870 (chỉ 54 ca dương tính trong Test). Chạy lại với seed khác có thể lệch ở chữ số thập phân thứ ba.
 
 ## Cài đặt
 
@@ -115,6 +128,8 @@ Mở địa chỉ Streamlit in ra (thường là `http://localhost:8501`). Ứng
 - `02_gridsearch` và `03_model_selection` dùng lưới Random Forest khác nhau nên số của Random Forest ở hai nơi lệch nhau; SVM và Logistic Regression khớp.
 - Khi đầu vào chỉ thiếu một trong hai cột `Glucose` hoặc `BMI`, `Glucose_BMI_Ratio` bị điền median thay vì tính từ cột còn lại.
 - Từ scikit-learn 1.9, tham số `probability` của `SVC` phát cảnh báo ngừng hỗ trợ (sẽ bị gỡ ở 1.11).
+- Phép chia Train/Test với `random_state=42` thuộc nhóm bất lợi: qua 100 phép chia 80/20 phân tầng, ROC-AUC Test trung bình khoảng 0,823 và seed 42 nằm ở khoảng phân vị 4–16% thấp nhất. Mức giảm từ CV (0,830) xuống Test (0,783) phần nào do Test seed 42 khó, không hẳn do quá khớp.
+- Trong 13 ca bỏ sót (FN), phần lớn thiếu `SkinThickness` hoặc `Insulin` (đã điền median) nên không có tín hiệu để nhận ra; Recall là 19/21 khi không có trường nào bị điền khuyết và 22/33 khi có ít nhất một trường bị điền khuyết. Số ca nhỏ nên chỉ mang tính mô tả, không kết luận nhân quả.
 - Dữ liệu chỉ gồm một nhóm dân cư (nữ từ 21 tuổi, người Pima), không nên khái quát cho nhóm khác.
 
 ## Ghi chú về Việc 6 và Việc 8
