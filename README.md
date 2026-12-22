@@ -54,20 +54,19 @@ Các thư mục đánh số theo thứ tự của quy trình. Kết quả chạy
 │   └── processed/               Dữ liệu 0 → NaN và tập Train/Test (split/)
 ├── 1_eda/notebooks/             Khám phá dữ liệu
 ├── 2_preprocessing/             Tiền xử lý
-│   ├── 01_missing_values/       Việc 5: xử lý giá trị 0 → NaN
-│   ├── 02_pipeline_design/      Việc 6: thiết kế pipeline
-│   ├── 03_train_test_split/     Việc 7: chia Train/Test 80/20, phân tầng
-│   └── 04_leakage_audit/        Việc 8: kiểm tra rò rỉ dữ liệu (2 script)
+│   ├── 01_missing_values/       xử lý giá trị 0 → NaN
+│   ├── 02_pipeline_design/      thiết kế pipeline
+│   ├── 03_train_test_split/     chia Train/Test 80/20, phân tầng
+│   └── 04_leakage_audit/        kiểm tra rò rỉ dữ liệu (2 script)
 ├── 3_feature_engineering/
-│   ├── 01_baseline_features/    Việc 9
-│   ├── 02_feature_experiments/  Việc 10
-│   └── 03_feature_selection/    Việc 11
+│   ├── 01_baseline_features/    đặc trưng nền (baseline)
+│   ├── 02_feature_experiments/  thử các kịch bản đặc trưng
+│   └── 03_feature_selection/    chọn đặc trưng
 ├── 4_modeling/
-│   ├── 01_baseline/             Việc 13: 3 thuật toán × 5 kịch bản đặc trưng, CV trên Train
-│   ├── 02_gridsearch/           Việc 14: GridSearchCV, so sánh class_weight
-│   └── 03_model_selection/      Việc 15: chọn mô hình cuối, đánh giá Test
-├── 5_app/                       Việc 21–24: ứng dụng Streamlit, mô hình đã lưu, test
-├── report/                      Báo cáo cuối kỳ (Word)
+│   ├── 01_baseline/             3 thuật toán × 5 kịch bản đặc trưng, CV trên Train
+│   ├── 02_gridsearch/           GridSearchCV, so sánh class_weight
+│   └── 03_model_selection/      chọn mô hình cuối, đánh giá Test
+├── 5_app/                       ứng dụng Streamlit, mô hình đã lưu, test
 ├── requirements.txt
 └── README.md
 ```
@@ -132,6 +131,5 @@ Mở địa chỉ Streamlit in ra (thường là `http://localhost:8501`). Ứng
 - Trong 13 ca bỏ sót (FN), phần lớn thiếu `SkinThickness` hoặc `Insulin` (đã điền median) nên không có tín hiệu để nhận ra; Recall là 19/21 khi không có trường nào bị điền khuyết và 22/33 khi có ít nhất một trường bị điền khuyết. Số ca nhỏ nên chỉ mang tính mô tả, không kết luận nhân quả.
 - Dữ liệu chỉ gồm một nhóm dân cư (nữ từ 21 tuổi, người Pima), không nên khái quát cho nhóm khác.
 
-## Ghi chú về Việc 6 và Việc 8
-
-Random Forest trong phần demo pipeline của Việc 6 và Việc 8 chỉ dùng để minh họa tiền xử lý, không phải mô hình cuối. Hai việc này đánh giá bằng 5-fold CV trên Train; Việc 8 dùng Test chỉ để kiểm tra việc tách tập, không tính chỉ số hiệu năng trên Test. Không dùng các chỉ số này để chọn hay kết luận hiệu năng mô hình cuối.
+## Ghi chú về phần demo pipeline
+Random Forest trong phần demo pipeline (thư mục `02_pipeline_design` và `04_leakage_audit`) chỉ dùng để minh họa tiền xử lý, không phải mô hình cuối. Hai phần này đánh giá bằng 5-fold CV trên Train; phần kiểm tra rò rỉ dùng Test chỉ để kiểm tra việc tách tập, không tính chỉ số hiệu năng trên Test. Không dùng các chỉ số này để chọn hay kết luận hiệu năng mô hình cuối.
