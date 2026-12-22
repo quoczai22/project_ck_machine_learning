@@ -41,7 +41,7 @@ Môn Học máy (mã học phần 010110103604), Khoa Công nghệ thông tin, T
 | Thành viên | Phần phụ trách |
 |---|---|
 | Trịnh Hữu Kiến Quốc (nhóm trưởng) | Chốt quy ước metric; đánh giá mô hình cuối trên Test; phân tích lỗi FN/FP; điều phối rà soát chéo; kiểm tra phần mềm; tổng hợp báo cáo |
-| Đào Sỹ Luân | Khám phá và trực quan hóa dữ liệu (`1_eda`) |
+| Đào Sỹ Luận | Khám phá và trực quan hóa dữ liệu (`1_eda`) |
 | Nguyễn Tấn Kỳ | Tiền xử lý: 0 → NaN, pipeline, chia Train/Test, kiểm tra rò rỉ (`2_preprocessing`) |
 | Đoàn Tô Gia Bảo | Xây dựng và chọn đặc trưng (`3_feature_engineering`) |
 | Nguyễn Tấn Hiệu | Baseline, GridSearchCV, chọn mô hình, lý thuyết LR/RF/SVM (`4_modeling`) |
