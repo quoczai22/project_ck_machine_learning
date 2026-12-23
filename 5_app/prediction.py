@@ -12,11 +12,14 @@ import joblib
 import numpy as np
 import pandas as pd
 
+# 8 đặc trưng gốc, đúng thứ tự cột của bộ dữ liệu Pima
 BASE_FEATURES = [
     "Pregnancies", "Glucose", "BloodPressure", "SkinThickness",
     "Insulin", "BMI", "DiabetesPedigreeFunction", "Age",
 ]
+# 5 cột sinh lý mà giá trị 0 thực chất là 'chưa đo' (không thể bằng 0 về mặt y học)
 ZERO_AS_MISSING = ["Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI"]
+# Hai cột phải là số nguyên
 INTEGER_FEATURES = ("Pregnancies", "Age")
 # Tên tiếng Việt dùng trong giao diện và thông báo lỗi.
 FEATURE_LABELS_VI = {
@@ -29,11 +32,13 @@ FEATURE_LABELS_VI = {
     "DiabetesPedigreeFunction": "Hệ số tiền sử gia đình",
     "Age": "Tuổi",
 }
+# Đường dẫn mặc định tới mô hình đã đóng gói và file số liệu đánh giá
 DEFAULT_ARTIFACT = Path(__file__).resolve().parent / "artifacts" / "pipeline.joblib"
 DEFAULT_METADATA = Path(__file__).resolve().parent / "artifacts" / "metadata.json"
 
 
 def load_artifact(path: str | Path = DEFAULT_ARTIFACT) -> dict[str, Any]:
+    """Tải gói mô hình (dict có khóa 'model' là Pipeline); báo lỗi rõ nếu thiếu file hoặc sai định dạng."""
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"Không tìm thấy model artifact: {path}")
@@ -52,6 +57,7 @@ def build_model_input(values: Mapping[str, float], feature_order: list[str]) -> 
     if extra:
         raise ValueError(f"Feature không được hỗ trợ: {', '.join(extra)}")
 
+    # Ép về số thực theo đúng thứ tự cột gốc
     row = {name: float(values[name]) for name in BASE_FEATURES}
     frame = pd.DataFrame([row], columns=BASE_FEATURES)
 
@@ -74,6 +80,7 @@ def build_model_input(values: Mapping[str, float], feature_order: list[str]) -> 
 def validate_patient(values: Mapping[str, float]) -> list[str]:
     """Return validation messages for clearly invalid or implausible inputs."""
     errors: list[str] = []
+    # Khoảng giá trị chấp nhận (min, max); ngoài khoảng là nhập sai chứ không phải ca hiếm
     limits = {
         "Pregnancies": (0, 30),
         "Glucose": (0, 400),
@@ -84,6 +91,7 @@ def validate_patient(values: Mapping[str, float]) -> list[str]:
         "DiabetesPedigreeFunction": (0, 5),
         "Age": (18, 120),
     }
+    # Kiểm tra lần lượt: có đủ trường -> là số (không phải bool/chữ) -> hữu hạn -> trong khoảng -> nguyên nếu cần
     for feature, (low, high) in limits.items():
         if feature not in values:
             errors.append(f"Thiếu thông tin: {FEATURE_LABELS_VI[feature]}.")
@@ -107,6 +115,8 @@ def validate_patient(values: Mapping[str, float]) -> list[str]:
 
 
 def predict_patient(values: Mapping[str, float], artifact: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Kiểm tra đầu vào rồi dự đoán cho một người: trả về nhãn 0/1, xác suất, dữ liệu đưa vào mô hình
+    và danh sách trường có giá trị 0 đã bị coi là thiếu. Đầu vào sai thì ném ValueError."""
     artifact = artifact or load_artifact()
     errors = validate_patient(values)
     if errors:
@@ -114,6 +124,7 @@ def predict_patient(values: Mapping[str, float], artifact: dict[str, Any] | None
     feature_order = artifact.get("features") or artifact["model"].feature_names_in_.tolist()
     model_input = build_model_input(values, feature_order)
     model = artifact["model"]
+    # Nhãn lấy trực tiếp từ predict() của mô hình (không tự đặt ngưỡng trên xác suất)
     label = int(model.predict(model_input)[0])
     probability = float(model.predict_proba(model_input)[0, 1]) if hasattr(model, "predict_proba") else None
     return {
