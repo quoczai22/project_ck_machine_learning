@@ -1,3 +1,11 @@
+"""Công việc 11 - So sánh phương pháp chọn đặc trưng (feature selection).
+
+So sánh: giữ toàn bộ, SelectKBest(f_classif), SelectKBest(mutual_info) bằng CV trên
+tập train, rồi chọn theo quy tắc Recall-first với dung sai 0,03 cho F1 và ROC-AUC.
+Đầu vào : data/processed/split/X_train.csv, y_train.csv.
+Đầu ra  : ket_luan_feature_selection.csv, data_preprocessing_pipeline_only.pkl, audit.log.
+Cách chạy: python feature_selection.py
+"""
 import os
 from pathlib import Path
 
@@ -24,24 +32,33 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 logger = logging.getLogger("feature_selection")
 
 class FeatureEngineer(BaseEstimator, TransformerMixin):
+    """Tạo đặc trưng mới (tỉ lệ Glucose/Insulin, nhóm BMI, nhóm tuổi); không học gì từ dữ liệu."""
     def __init__(self, cols): self.cols = cols
     def fit(self, X, y=None): return self
     def transform(self, X):
         df = pd.DataFrame(X, columns=self.cols)
+        # Tỉ lệ Glucose/Insulin; clip để tránh chia cho 0
         df['Glucose_to_Insulin_ratio'] = df['Glucose'] / df['Insulin'].clip(lower=1e-6)
+        # Chia BMI thành 4 nhóm, tuổi thành 3 nhóm
         df['BMI_category'] = pd.cut(df['BMI'], bins=[0, 18.5, 25.0, 30.0, float('inf')], labels=['BMI_Low', 'BMI_Normal', 'BMI_High', 'BMI_VeryHigh'], right=False)
         df['Age_group'] = pd.cut(df['Age'], bins=[0, 35, 55, float('inf')], labels=['Age_Young', 'Age_Middle', 'Age_Senior'], right=False)
+        # Cố định danh sách nhóm để mọi fold sinh cùng bộ cột one-hot
         df['BMI_category'] = pd.Categorical(df['BMI_category'], categories=['BMI_Low', 'BMI_Normal', 'BMI_High', 'BMI_VeryHigh'])
         df['Age_group'] = pd.Categorical(df['Age_group'], categories=['Age_Young', 'Age_Middle', 'Age_Senior'])
+        # One-hot, bỏ nhóm đầu (drop_first) để tránh đa cộng tuyến
         return pd.get_dummies(df, columns=['BMI_category', 'Age_group'], drop_first=True)
 
 def main():
+    """So sánh 3 cách chọn đặc trưng, chọn theo quy tắc Recall-first và lưu pipeline tiền xử lý."""
     logger.info("BẮT ĐẦU CÔNG VIỆC 11: SO SÁNH PHƯƠNG PHÁP BẰNG F1, ROC-AUC, PR-AUC, RECALL")
+    # Dữ liệu train đã tách ở Việc 7
     path_to_viec7 = '../../data/processed/split/'
     X_train_raw = pd.read_csv(f'{path_to_viec7}X_train.csv')
     y_train = pd.read_csv(f'{path_to_viec7}y_train.csv').squeeze()
     base_cols = X_train_raw.columns.tolist()
 
+    # Mỗi phương pháp = Impute -> tạo đặc trưng -> (chọn đặc trưng) -> chuẩn hóa -> Logistic Regression,
+    # đánh giá bằng 5-fold CV phân tầng (seed 42) trên tập train.
     def evaluate_selection(selector_name, selector_obj=None):
         logger.info(f"Đánh giá: {selector_name}")
         steps = [('imputer', SimpleImputer(strategy='median')), ('fe', FeatureEngineer(cols=base_cols))]
@@ -53,6 +70,7 @@ def main():
         scoring = ['recall', 'f1', 'roc_auc', 'average_precision']
         cv_results = cross_validate(pipeline, X_train_raw, y_train, cv=cv, scoring=scoring)
         
+        # Fit lại trên toàn bộ train chỉ để đọc ra danh sách đặc trưng được giữ
         pipeline.fit(X_train_raw, y_train)
         fe_cols = pipeline.named_steps['fe'].transform(pd.DataFrame(np.zeros((1, len(base_cols))), columns=base_cols)).columns
         kept_features = ", ".join(fe_cols[pipeline.named_steps['selector'].get_support()].tolist()) if selector_obj else "Tất cả"
@@ -68,6 +86,7 @@ def main():
             'Pipeline': pipeline
         }
 
+    # 3 phương pháp: không chọn, f_classif (kiểm định ANOVA), mutual_info (thông tin tương hỗ)
     results = []
     K_FEATURES = 8 
     mi_scorer = partial(mutual_info_classif, random_state=42)
