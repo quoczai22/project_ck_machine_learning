@@ -1,10 +1,41 @@
+"""Việc 5: đổi giá trị 0 thành NaN ở 5 cột sinh lý (Glucose, BloodPressure, SkinThickness, Insulin, BMI), giữ nguyên Pregnancies = 0.
+
+Nguồn gốc: mã được viết và chạy dưới dạng các ô trên Google Colab, sau đó gom thành tệp .py này.
+Chạy cục bộ: python missing_values.py (đầu vào mặc định: data/raw/pima-indians-diabetes.csv; kết quả ghi vào thư mục đang chạy).
+"""
 # ==============================================================================
 # VIỆC 5: ĐỔI 0 -> NaN Ở 5 CỘT SINH LÝ 
 # ==============================================================================
 
 import pandas as pd
 import numpy as np
-from google.colab import files
+try:
+    from google.colab import files  # chạy trên Google Colab: hộp thoại tải tệp lên
+except ImportError:
+    # Chạy cục bộ: thay hộp thoại bằng đọc thẳng tệp trong repo (có thể đổi bằng biến môi trường PIMA_INPUT).
+    import os
+    from pathlib import Path
+
+    class files:  # giả lập tối thiểu hai hàm upload() và download() của Colab
+        @staticmethod
+        def upload():
+            path = Path(os.environ.get("PIMA_INPUT", Path(__file__).resolve().parents[2] / "data/raw/pima-indians-diabetes.csv"))
+            data = path.read_bytes()
+            # file gốc trong repo không có dòng tiêu đề -> thêm vào để khớp với bản Colab
+            if not data.lstrip().startswith(b"Pregnancies"):
+                data = (b"Pregnancies,Glucose,BloodPressure,SkinThickness,Insulin,BMI,"
+                        b"DiabetesPedigreeFunction,Age,Class\n" + data)
+            return {path.name: data}
+
+        @staticmethod
+        def download(name):
+            print(f"(chạy cục bộ) kết quả đã ghi vào thư mục đang chạy: {name}")
+
+try:
+    from IPython.display import display  # có sẵn trong Colab/Jupyter
+except ImportError:
+    display = print  # chạy bằng python thường: in bảng ra màn hình
+
 import io
 import time
 import openpyxl

@@ -1,15 +1,41 @@
+"""Việc 6: thiết kế pipeline tiền xử lý (điền trung vị, chuẩn hóa, mô hình) sao cho mọi tham số chỉ học từ Train.
+
+Nguồn gốc: mã được viết và chạy dưới dạng các ô trên Google Colab, sau đó gom thành tệp .py này.
+Chạy cục bộ: python pipeline_design.py (đầu vào mặc định: data/processed/pima_zero_as_nan.csv; kết quả ghi vào thư mục đang chạy).
+"""
 # ==============================================================================
 # VIỆC 6: LUỒNG XỬ LÝ DỮ LIỆU CHO CÁC MODEL (PIPELINE)
 # ==============================================================================
 
 import pandas as pd
 import numpy as np
+
+try:
+    from IPython.display import display  # có sẵn trong Colab/Jupyter
+except ImportError:
+    display = print  # chạy bằng python thường: in bảng ra màn hình
+
 import io
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import seaborn as sns
-from google.colab import files
+try:
+    from google.colab import files  # chạy trên Google Colab: hộp thoại tải tệp lên
+except ImportError:
+    # Chạy cục bộ: thay hộp thoại bằng đọc thẳng tệp trong repo (có thể đổi bằng biến môi trường PIMA_INPUT).
+    import os
+    from pathlib import Path
+
+    class files:  # giả lập tối thiểu hai hàm upload() và download() của Colab
+        @staticmethod
+        def upload():
+            path = Path(os.environ.get("PIMA_INPUT", Path(__file__).resolve().parents[2] / "data/processed/pima_zero_as_nan.csv"))
+            return {path.name: path.read_bytes()}
+
+        @staticmethod
+        def download(name):
+            print(f"(chạy cục bộ) kết quả đã ghi vào thư mục đang chạy: {name}")
 
 from sklearn.model_selection import train_test_split
 from sklearn.base import BaseEstimator, TransformerMixin

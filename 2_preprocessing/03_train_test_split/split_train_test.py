@@ -1,4 +1,8 @@
+"""Việc 7: chia Train/Test 80/20 có phân tầng (random_state = 42) và kiểm tra tỷ lệ lớp, tính độc lập giữa hai tập.
 
+Nguồn gốc: mã được viết và chạy dưới dạng các ô trên Google Colab, sau đó gom thành tệp .py này.
+Chạy cục bộ: python split_train_test.py (đầu vào mặc định: data/processed/pima_zero_as_nan.csv; kết quả ghi vào thư mục đang chạy).
+"""
 # ==============================================================================
 # VIỆC 7: TRAIN/TEST SPLIT (STRATIFY)
 # TEST KÍCH THƯỚC + KIỂM TRA ĐỘC LẬP
@@ -7,6 +11,12 @@
 
 import pandas as pd
 import numpy as np
+
+try:
+    from IPython.display import display  # có sẵn trong Colab/Jupyter
+except ImportError:
+    display = print  # chạy bằng python thường: in bảng ra màn hình
+
 import io
 import hashlib
 import time
@@ -14,7 +24,22 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from google.colab import files
+try:
+    from google.colab import files  # chạy trên Google Colab: hộp thoại tải tệp lên
+except ImportError:
+    # Chạy cục bộ: thay hộp thoại bằng đọc thẳng tệp trong repo (có thể đổi bằng biến môi trường PIMA_INPUT).
+    import os
+    from pathlib import Path
+
+    class files:  # giả lập tối thiểu hai hàm upload() và download() của Colab
+        @staticmethod
+        def upload():
+            path = Path(os.environ.get("PIMA_INPUT", Path(__file__).resolve().parents[2] / "data/processed/pima_zero_as_nan.csv"))
+            return {path.name: path.read_bytes()}
+
+        @staticmethod
+        def download(name):
+            print(f"(chạy cục bộ) kết quả đã ghi vào thư mục đang chạy: {name}")
 from sklearn.model_selection import train_test_split
 
 
