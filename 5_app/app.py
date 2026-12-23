@@ -1,13 +1,25 @@
+"""Ứng dụng Streamlit sàng lọc nguy cơ tiểu đường (Pima Indians Diabetes).
+
+Luồng chạy: người dùng nhập 8 chỉ số -> prediction.predict_patient() xử lý
+(0 -> thiếu, điền trung vị, chuẩn hóa, thêm Glucose/BMI) -> SVM RBF dự đoán
+-> hiển thị cảnh báo + điểm nguy cơ + giải thích độ tin cậy.
+
+Mô hình nằm sẵn trong artifacts/pipeline.joblib (đã huấn luyện ở 4_modeling).
+Cách chạy: streamlit run app.py   (cần các thư viện trong requirements.txt)
+Kiểm thử tự động: python -m pytest -q
+"""
 from pathlib import Path
 import json
 import sys
 import streamlit as st
 
+# Thêm thư mục chứa app.py vào sys.path để import prediction dù chạy từ đâu
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 from prediction import DEFAULT_METADATA, load_artifact, predict_patient
 
+# Cấu hình trang (phải là lệnh Streamlit đầu tiên sau import)
 st.set_page_config(page_title="Sàng lọc nguy cơ tiểu đường", page_icon="🩺", layout="centered")
 
 # ---------- Dữ liệu mẫu để thử nhanh ----------
@@ -23,11 +35,13 @@ EXAMPLE_HIGH = {
     "Pregnancies": 6, "Glucose": 148.0, "BloodPressure": 72.0, "SkinThickness": 35.0,
     "Insulin": 0.0, "BMI": 33.6, "DiabetesPedigreeFunction": 0.627, "Age": 50,
 }
+# Khởi tạo giá trị ô nhập một lần; các nút ví dụ mẫu sẽ ghi đè qua session_state
 for name, value in DEFAULTS.items():
     st.session_state.setdefault(name, value)
 
 
 def load_example(values):
+    """Callback của nút ví dụ mẫu: nạp bộ giá trị vào các ô nhập."""
     for name, value in values.items():
         st.session_state[name] = value
 
@@ -39,11 +53,13 @@ def pct(x: float) -> str:
 
 @st.cache_resource(show_spinner="Đang tải mô hình...")
 def get_artifact():
+    """Tải pipeline đã huấn luyện một lần và dùng lại cho mọi lượt truy cập."""
     return load_artifact(HERE / "artifacts" / "pipeline.joblib")
 
 
 @st.cache_data
 def get_metadata():
+    """Đọc số liệu đánh giá (Test) lưu kèm mô hình; lỗi thì trả về dict rỗng."""
     try:
         return json.loads(Path(DEFAULT_METADATA).read_text(encoding="utf-8"))
     except Exception:
@@ -61,6 +77,7 @@ except Exception as exc:
     st.info("Kiểm tra file artifacts/pipeline.joblib và phiên bản thư viện trong requirements.txt.")
     st.stop()
 
+# Thanh bên: hướng dẫn nhanh và lưu ý phạm vi áp dụng
 with st.sidebar:
     st.header("Hướng dẫn nhanh")
     st.markdown(
@@ -80,6 +97,7 @@ col_a, col_b = st.columns(2)
 col_a.button("Ví dụ: nguy cơ thấp", on_click=load_example, args=(EXAMPLE_LOW,), use_container_width=True)
 col_b.button("Ví dụ: nguy cơ cao", on_click=load_example, args=(EXAMPLE_HIGH,), use_container_width=True)
 
+# Dùng form để chỉ tính toán khi bấm nút, không chạy lại sau mỗi lần gõ
 with st.form("patient_form"):
     c1, c2 = st.columns(2)
     with c1:
@@ -104,6 +122,7 @@ with st.form("patient_form"):
 
 # ---------- Kết quả ----------
 if submitted:
+    # Gom 8 chỉ số thành dict đúng tên cột như lúc huấn luyện
     patient = {
         "Pregnancies": pregnancies, "Glucose": glucose, "BloodPressure": blood_pressure,
         "SkinThickness": skin_thickness, "Insulin": insulin, "BMI": bmi,
@@ -118,6 +137,7 @@ if submitted:
         probability = result["probability"]
         high = result["outcome"] == 1
 
+        # Nhãn lấy từ predict() của SVM (đã ưu tiên Recall), không tự đặt ngưỡng trên xác suất
         if high:
             st.error("**Có dấu hiệu nguy cơ tiểu đường.** Bạn nên đi xét nghiệm đường huyết và gặp bác sĩ để được kiểm tra.")
         else:
@@ -127,6 +147,7 @@ if submitted:
             st.metric("Điểm nguy cơ mô hình ước lượng", pct(probability),
                       help="Mô hình tự ước lượng, càng cao thì càng giống nhóm người đã được ghi nhận mắc tiểu đường trong dữ liệu.")
             st.progress(min(max(probability, 0.0), 1.0))
+            # Hai trường hợp nhãn và xác suất lệch nhau được giải thích để người dùng không hiểu nhầm
             if high and probability < 0.5:
                 st.info(
                     "Vì sao điểm dưới 50% mà vẫn cảnh báo? Mô hình được thiết kế **ưu tiên không bỏ sót** người có nguy cơ, "
@@ -141,6 +162,7 @@ if submitted:
         st.caption("Kết quả chỉ mang tính tham khảo và chỉ dựa trên 8 chỉ số đã nhập.")
 
 # ---------- Giải thích độ tin cậy ----------
+# Số liệu Test lấy từ metadata, không nhập tay vào giao diện
 meta = get_metadata()
 test_metrics = meta.get("final_test_metrics_from_project", {})
 with st.expander("Mô hình đáng tin đến đâu?"):

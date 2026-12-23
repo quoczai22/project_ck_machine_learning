@@ -79,7 +79,7 @@ Các thư mục đánh số theo thứ tự của quy trình. Kết quả chạy
 └── README.md
 ```
 
-Các tệp `code.txt` trong `2_preprocessing/` là các ô chạy trên Google Colab, không phải script chạy trực tiếp.
+Các script `.py` trong `2_preprocessing/` (`missing_values.py`, `pipeline_design.py`, `split_train_test.py`, `leakage_audit_combined.py`) được viết ban đầu trên Google Colab; nay chạy được cả cục bộ (tự đọc dữ liệu trong `data/`, không cần tải tệp lên). Chạy từ thư mục bất kỳ: `python 2_preprocessing/01_missing_values/missing_values.py`; kết quả (CSV, PNG) ghi vào thư mục đang đứng.
 
 ## Dữ liệu
 
@@ -91,7 +91,7 @@ Các script đọc dữ liệu theo đúng đường dẫn sau (tính từ thư 
 | `data/processed/pima_zero_as_nan.csv` | `baseline.py`, `model_selection.py`, hai script audit |
 | `data/processed/split/X_train.csv`, `y_train.csv` (và `X_test.csv`, `y_test.csv`) | 3 script trong `3_feature_engineering` |
 
-Các tệp trong `data/processed/` được sinh bởi các ô Colab trong `2_preprocessing/*/code.txt` từ tệp gốc; không có script cục bộ tái tạo chúng.
+Các tệp trong `data/processed/` được sinh bởi các script trong `2_preprocessing/` từ tệp gốc (ví dụ `missing_values.py` tạo bản đổi 0 thành NaN).
 
 ## Chạy lại quy trình
 
