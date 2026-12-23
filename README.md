@@ -4,6 +4,10 @@
 
 Đây là sản phẩm học tập, **không phải công cụ chẩn đoán y khoa**. Repo chỉ chứa mã nguồn, dữ liệu và ứng dụng; báo cáo Word và slide được nộp riêng.
 
+## Demo trực tuyến
+
+Ứng dụng đã được triển khai trên Streamlit Community Cloud, mở bằng trình duyệt, không cần cài đặt: https://projectckmachinelearning-ww9sz2jyuzwtdrzf5jwlsy.streamlit.app/
+
 ## Chạy nhanh ứng dụng demo
 
 Yêu cầu Python 3.11 trở lên.
